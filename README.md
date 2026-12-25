@@ -24,7 +24,7 @@ For plain Vite, put pdfPages() directly in the plugins array of vite.config.js.
 ## Astro example
 
 Keep the source file next to your component or elsewhere inside the project
-root, outside public/. Use ?url for the original file.
+root. For files outside public/, use ?url for the original file.
 
 ```astro
 ---
@@ -36,6 +36,17 @@ import original from './flyer.pdf?url';
   <Image src={page} width={960} alt={`Flyer page ${i + 1}`} />
 ))}
 <a href={original} download>Download PDF</a>
+```
+
+For a PDF in public/, import pages by the relative filesystem path and
+link to the original by its public URL. For example, in src/pages/index.astro:
+
+```astro
+---
+import pages from '../../public/docs/flyer.pdf?pages';
+---
+{pages.map((page, i) => <img src={page.src} alt={`Page ${i + 1}`} />)}
+<a href="/docs/flyer.pdf" download>Download PDF</a>
 ```
 
 ## Select a page

@@ -70,3 +70,44 @@ test('Vite and Astro PDF imports', async t => {
   assert.match(html, /2:100:133:120:60/);
   assert.match(html, /<img[^>]+width="60"/);
 });
+
+test('Astro serves a public PDF unchanged alongside rendered pages in dev and build', async t => {
+  const root = await mkdtemp(join(process.cwd(), 'fixture-'));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
+  const pdf = Buffer.from(await document(100));
+  await mkdir(join(root, 'public/docs'), { recursive: true });
+  await writeFile(join(root, 'public/docs/flyer.pdf'), pdf);
+  await mkdir(join(root, 'src/pages'), { recursive: true });
+  await writeFile(join(root, 'src/pages/index.astro'), `---
+import pages from '../../public/docs/flyer.pdf?pages';
+import back from '../../public/docs/flyer.pdf?page=2&width=120';
+---
+<p>{pages.length}:{pages[0].width}:{pages[0].height}:{back.width}:{back.height}</p>
+<img src={pages[0].src} alt="front" />
+<img src={back.src} alt="back" />
+<a href="/docs/flyer.pdf" download>PDF</a>`);
+  const astro = { root, logLevel: 'error' as const,
+    vite: { plugins: [pdfPages({ width: 100 })] } };
+  async function verify(read: (path: string) => Promise<Buffer>) {
+    const html = (await read('/index.html')).toString();
+    assert.match(html, /2:100:200:120:60/);
+    assert.deepEqual(await read('/docs/flyer.pdf'), pdf);
+    const images = Array.from(html.matchAll(/<img[^>]* src="([^"]+)"/g), match => match[1]);
+    assert.equal(new Set(images).size, 2);
+    for (const src of images) {
+      assert.equal((await read(src)).toString('ascii', 8, 12), 'WEBP');
+    }
+  }
+  const preview = await dev({ ...astro, server: { host: '127.0.0.1', port: 0 } });
+  try {
+    await verify(async path => {
+      const response = await fetch('http://127.0.0.1:' + preview.address.port + (path === '/index.html' ? '/' : path));
+      assert.equal(response.status, 200, path);
+      return Buffer.from(await response.arrayBuffer());
+    });
+  } finally {
+    await preview.stop();
+  }
+  await astroBuild(astro);
+  await verify(path => readFile(join(root, 'dist', path)));
+});

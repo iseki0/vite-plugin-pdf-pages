@@ -42,7 +42,6 @@ async function render(doc: PDFiumDocument, index: number, width: number, quality
 
 export default function pdfPages(options: PdfPagesOptions = {}): Plugin {
   let root: string;
-  let publicDir: string;
   // Serialize high-resolution renders to bound peak memory.
   let queue = Promise.resolve();
   return {
@@ -50,7 +49,6 @@ export default function pdfPages(options: PdfPagesOptions = {}): Plugin {
     enforce: 'pre',
     configResolved(config) {
       root = config.root;
-      publicDir = config.publicDir;
     },
     async load(id) {
       const split = id.indexOf('?');
@@ -67,9 +65,8 @@ export default function pdfPages(options: PdfPagesOptions = {}): Plugin {
       const source = await realpath(id.slice(0, split));
       const base = await realpath(root);
       const local = relative(base, source);
-      if (isAbsolute(local) || local.startsWith('..' + sep) ||
-          (publicDir && source.startsWith(publicDir.split('/').join(sep) + sep))) {
-        throw new Error('Import a PDF inside the project root and outside public/: ' + source);
+      if (isAbsolute(local) || local.startsWith('..' + sep)) {
+        throw new Error('Import a PDF inside the project root: ' + source);
       }
       this.addWatchFile(source);
       const task = queue.then(async () => {
