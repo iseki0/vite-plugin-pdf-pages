@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": { "vite-plugin-pdf-pages": ["./src/index.ts"] }
+  },
+  "include": ["src/**/*.ts", "test.ts", "astro.d.ts", "client.d.ts"]
+}

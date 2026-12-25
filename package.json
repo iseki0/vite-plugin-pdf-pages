@@ -1,0 +1,63 @@
+{
+  "name": "vite-plugin-pdf-pages",
+  "version": "0.1.0",
+  "description": "Import PDF pages as WebP assets in Vite and ImageMetadata in Astro",
+  "keywords": [
+    "vite-plugin",
+    "astro",
+    "pdf",
+    "pdfium",
+    "webp"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./astro": {
+      "types": "./astro.d.ts"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "astro.d.ts",
+    "client.d.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "npm run check && npm run build && node --test test.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@hyzyla/pdfium": "^3.0.1",
+    "sharp": "^0.35.6"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "astro": "7.4.14",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iseki0/vite-plugin-pdf-pages.git"
+  },
+  "homepage": "https://github.com/iseki0/vite-plugin-pdf-pages#readme",
+  "bugs": {
+    "url": "https://github.com/iseki0/vite-plugin-pdf-pages/issues"
+  }
+}
